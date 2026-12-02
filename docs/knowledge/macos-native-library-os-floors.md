@@ -8,7 +8,7 @@ verified: 2026-11-24
 # macOS version floors of the bundled native libraries
 
 Measured on the packages Parlotype pins, on an Intel Mac running macOS 13.7
-([ADR-078](../decisions/078-macos-support.md)). Re-measure when a package is bumped.
+([ADR-079](../decisions/079-macos-support.md)). Re-measure when a package is bumped.
 
 ## After the dependency refresh (2026-11-24)
 
@@ -36,7 +36,7 @@ bears on which Macs are supported.
 
 ## As measured for sherpa-onnx 1.13.3 (2026-11-14)
 
-What the rest of this note, ADR-078 and the workarounds in the code were written against.
+What the rest of this note, ADR-079 and the workarounds in the code were written against.
 
 ## What each library needs
 

@@ -7,7 +7,7 @@ namespace Parlotype.Platform.TextInjection;
 
 /// <summary>
 /// Tracks the frontmost macOS application so focus can be handed back to it
-/// before text is pasted (ADR-078).
+/// before text is pasted (ADR-079).
 /// </summary>
 /// <remarks>
 /// <para>
