@@ -355,7 +355,7 @@ public sealed class LlamaCppSpeechRecognizer : ISpeechRecognizer, ILlamaCppServe
 
     private async Task<int> GetConfiguredPortAsync(CancellationToken cancellationToken)
     {
-        var portStr = await _settings.GetAsync<string>(SettingsKeys.LlamaCppPort);
+        var portStr = await _settings.GetAsync<string>(SettingsKeys.LlamaCppPort, cancellationToken);
         return int.TryParse(portStr, out var port) && port is > 0 and <= 65535
             ? port
             : PreferredPort;
@@ -363,7 +363,7 @@ public sealed class LlamaCppSpeechRecognizer : ISpeechRecognizer, ILlamaCppServe
 
     private async Task<Gemma4ModelInfo> GetSelectedModelAsync(CancellationToken cancellationToken)
     {
-        var saved = await _settings.GetAsync<string>(SettingsKeys.SelectedGemma4Model);
+        var saved = await _settings.GetAsync<string>(SettingsKeys.SelectedGemma4Model, cancellationToken);
         return Gemma4ModelInfo.GetById(saved) ?? Gemma4ModelInfo.Default;
     }
 

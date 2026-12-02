@@ -73,25 +73,39 @@ public sealed class HotkeyCoordinator : IDisposable
     }
 
     private void OnStartRequested(object? sender, DictationStartEventArgs e) =>
-        Dispatcher.UIThread.Post(async () =>
+        PostGuarded("start", () =>
         {
             // Transient HUD, not a plain unfocused show: the widget hides
             // itself once this session settles (ADR-068).
             _windowManager.ShowTranscribeForDictation();
-            await _transcribeViewModel.StartRecordingAsync(e.HoldScoped);
+            return _transcribeViewModel.StartRecordingAsync(e.HoldScoped);
         });
 
     private void OnStopRequested(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(async () =>
-        {
-            await _transcribeViewModel.StopRecordingAsync();
-        });
+        PostGuarded("stop", () => _transcribeViewModel.StopRecordingAsync());
 
     private void OnCancelRequested(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(async () =>
+        PostGuarded("cancel", () => _transcribeViewModel.CancelRecordingAsync());
+
+    /// <summary>
+    /// Runs a gesture's reaction on the UI thread. Nothing awaits it, so an
+    /// exception escaping would reach the dispatcher unhandled and take the
+    /// process down; it is logged here instead and the next gesture still works.
+    /// </summary>
+    private void PostGuarded(string gesture, Func<Task> action) =>
+        Dispatcher.UIThread.Post(() => _ = RunGuardedAsync(gesture, action));
+
+    private async Task RunGuardedAsync(string gesture, Func<Task> action)
+    {
+        try
         {
-            await _transcribeViewModel.CancelRecordingAsync();
-        });
+            await action();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Dictation {Gesture} gesture failed", gesture);
+        }
+    }
 
     private void OnBindingsChanged(object? sender, EventArgs e) =>
         Dispatcher.UIThread.Post(RefreshHotkeyHint);

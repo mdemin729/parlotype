@@ -30,10 +30,28 @@ internal sealed class WindowManager : IWindowManager
     }
 
     public void ShowTranscribe(bool activate = true) =>
-        Dispatcher.UIThread.Post(async () => await ShowCoreAsync(activate, byDictation: false));
+        Dispatcher.UIThread.Post(() => _ = ShowGuardedAsync(activate, byDictation: false));
 
     public void ShowTranscribeForDictation() =>
-        Dispatcher.UIThread.Post(async () => await ShowCoreAsync(activate: false, byDictation: true));
+        Dispatcher.UIThread.Post(() => _ = ShowGuardedAsync(activate: false, byDictation: true));
+
+    /// <summary>
+    /// Nothing awaits a posted show, so an exception escaping it would reach the
+    /// dispatcher unhandled and take the process down. A widget that failed to
+    /// appear is logged instead; the tray icon and the next attempt still work.
+    /// </summary>
+    private async Task ShowGuardedAsync(bool activate, bool byDictation)
+    {
+        try
+        {
+            await ShowCoreAsync(activate, byDictation);
+        }
+        catch (Exception ex)
+        {
+            _services.GetService<ILogger<WindowManager>>()
+                ?.LogError(ex, "Failed to show the Transcribe window");
+        }
+    }
 
     /// <summary>
     /// Creates the Transcribe window on first use and shows it. Shared by

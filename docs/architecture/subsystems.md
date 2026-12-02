@@ -217,9 +217,12 @@ stateDiagram-v2
   user settings. All three are written atomically through `AtomicFileWriter`
   ([ADR-046](../decisions/046-security-hardening-batch.md)): a crash used to leave a
   truncated file that loaded as empty, silently losing keys.
-- **Readers are defensive.** Settings values are parsed with `TryParse` and a default, so
-  a malformed file cannot crash startup, and an unknown enum value degrades to the default
-  (for example, an unknown engine means Parakeet).
+- **Readers are defensive.** A file that does not parse reads as empty, and a value whose
+  JSON type does not match what the reader asked for reads as not set
+  ([ADR-078](../decisions/078-settings-value-of-wrong-type-reads-as-default.md)); both log
+  a warning and leave the file alone. Settings values are then parsed with `TryParse` and
+  a default, so a malformed file cannot crash the app, and an unknown enum value degrades
+  to the default (for example, an unknown engine means Parakeet).
 
 ## Packaging, app paths and updates
 

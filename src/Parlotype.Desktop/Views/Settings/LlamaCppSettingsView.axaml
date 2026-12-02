@@ -185,12 +185,12 @@
                                            FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis"
                                            ToolTip.Tip="{Binding AbsolutePath}" Margin="0,2,0,0" />
 
-                                <TextBlock Grid.RowSpan="2" Grid.Column="2" Text="{loc:Tr Settings_LlamaCpp_MissingBadge}"
+                                <TextBlock Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Text="{loc:Tr Settings_LlamaCpp_MissingBadge}"
                                            IsVisible="{Binding !IsValid}"
                                            Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
                                            FontSize="11" VerticalAlignment="Center" Margin="8,0" />
 
-                                <Button Grid.RowSpan="2" Grid.Column="3" Content="{loc:Tr Settings_LlamaCpp_UninstallButton}"
+                                <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" Content="{loc:Tr Settings_LlamaCpp_UninstallButton}"
                                         Command="{Binding $parent[ItemsControl].((vms:LlamaCppSettingsViewModel)DataContext).UninstallInstallCommand}"
                                         CommandParameter="{Binding}"
                                         Padding="10,4" FontSize="11" />
