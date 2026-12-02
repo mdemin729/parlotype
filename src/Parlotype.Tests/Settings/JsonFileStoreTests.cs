@@ -99,5 +99,69 @@ public class JsonFileStoreTests
         }
     }
 
+    /// <summary>
+    /// A value whose JSON shape does not match the requested type reads as "not
+    /// set" instead of throwing into the caller (ADR-078): a hand-edited file must
+    /// not be able to take the app down.
+    /// </summary>
+    [Theory]
+    [InlineData("""{ "key": 8080 }""")]
+    [InlineData("""{ "key": true }""")]
+    [InlineData("""{ "key": { "nested": 1 } }""")]
+    [InlineData("""{ "key": [1, 2] }""")]
+    public async Task Get_ValueOfWrongJsonType_ReturnsDefault(string json)
+    {
+        var path = TempPath();
+        try
+        {
+            await File.WriteAllTextAsync(path, json);
+            var store = new TestFileStore(path);
+
+            Assert.Null(await store.GetAsync<string>("key"));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task Get_StructFromWrongJsonType_ReturnsDefault()
+    {
+        var path = TempPath();
+        try
+        {
+            await File.WriteAllTextAsync(path, """{ "position": "top-left", "flag": "yes" }""");
+            var store = new TestFileStore(path);
+
+            Assert.Null(await store.GetAsync<WindowPositionForTest?>("position"));
+            Assert.False(await store.GetAsync<bool>("flag"));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task Get_ValueOfWrongJsonType_LeavesOtherKeysReadableAndFileIntact()
+    {
+        var path = TempPath();
+        try
+        {
+            const string json = """{ "bad": 8080, "good": "hello" }""";
+            await File.WriteAllTextAsync(path, json);
+            var store = new TestFileStore(path);
+
+            Assert.Null(await store.GetAsync<string>("bad"));
+            Assert.Equal("hello", await store.GetAsync<string>("good"));
+            Assert.Equal(json, await File.ReadAllTextAsync(path));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private readonly record struct WindowPositionForTest(int X, int Y);
 }
