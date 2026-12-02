@@ -6,8 +6,6 @@ namespace Parlotype.Benchmark.Configuration;
 /// <summary>Expands a sweep configuration into individual benchmark configs via Cartesian product.</summary>
 public static class SweepExpander
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-
     /// <summary>Expands sweep axes into a list of fully-specified benchmark configurations.</summary>
     public static List<BenchmarkConfig> Expand(SweepConfig sweep)
     {
