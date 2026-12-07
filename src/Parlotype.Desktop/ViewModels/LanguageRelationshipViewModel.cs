@@ -590,7 +590,7 @@ public sealed partial class LanguageRelationshipViewModel : ObservableObject
             return;
 
         SourceCode = code;
-        PromoteRecent(ref _sourceRecent, code, SettingsKeys.RecentSourceLanguages, out var mru);
+        PromoteRecent(ref _sourceRecent, code, out var mru);
         _logger.LogInformation("Source language selected: {Code}", code);
         _ = PersistAsync(SettingsKeys.SelectedSourceLanguage, code, mru is null ? null : SettingsKeys.RecentSourceLanguages, mru);
         OnPropertyChanged(nameof(SourceRecent));
@@ -622,7 +622,7 @@ public sealed partial class LanguageRelationshipViewModel : ObservableObject
 
         TargetCode = code;
         TranslationEnabled = true;
-        PromoteRecent(ref _targetRecent, code, SettingsKeys.RecentTargetLanguages, out var mru);
+        PromoteRecent(ref _targetRecent, code, out var mru);
         _logger.LogInformation("Target language selected: {Code}", code);
         _ = PersistTranslationStateAsync(mru is null ? null : SettingsKeys.RecentTargetLanguages, mru);
         OnPropertyChanged(nameof(TargetRecent));
@@ -646,7 +646,7 @@ public sealed partial class LanguageRelationshipViewModel : ObservableObject
                 ? Capabilities.FixedTranslationTargets[0].Code
                 : LanguageCatalog.EnglishCode;
 
-    private void PromoteRecent(ref List<string> recent, string code, string key, out List<string>? changed)
+    private static void PromoteRecent(ref List<string> recent, string code, out List<string>? changed)
     {
         var updated = RecentLanguages.Add(recent, code).ToList();
         changed = updated.SequenceEqual(recent, StringComparer.OrdinalIgnoreCase) ? null : updated;

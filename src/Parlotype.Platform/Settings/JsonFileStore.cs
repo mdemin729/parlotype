@@ -36,7 +36,23 @@ public abstract class JsonFileStore
             var dict = await LoadAsync(cancellationToken);
             if (dict.TryGetValue(key, out var element) && element is JsonElement jsonElement)
             {
-                var result = jsonElement.Deserialize<T>(JsonOptions);
+                T? result;
+                try
+                {
+                    result = jsonElement.Deserialize<T>(JsonOptions);
+                }
+                catch (JsonException ex)
+                {
+                    // A value of the wrong shape (hand-edited file, or a key whose
+                    // type changed between versions) reads as "not set", the same
+                    // as a file that does not parse at all (ADR-078). The stored
+                    // value stays in the file until something writes the key.
+                    _logger.LogWarning(ex,
+                        "Stored value for {Key} is a JSON {Kind}, not a {Type}; using default",
+                        key, jsonElement.ValueKind, typeof(T).Name);
+                    return default;
+                }
+
                 _logger.LogDebug("Value: {Key} = {Value}", key, result);
                 return result;
             }

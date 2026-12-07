@@ -21,7 +21,7 @@ Parlotype is a **local-by-default** voice-to-text desktop application: on-device
 
 ## Platform Support
 
-Parlotype runs on **Windows** and on **macOS** (Intel and Apple Silicon, [ADR-078](docs/decisions/078-macos-support.md)). Linux is planned.
+Parlotype runs on **Windows** and on **macOS** (Intel and Apple Silicon, [ADR-079](docs/decisions/079-macos-support.md)). Linux is planned.
 
 **macOS is new and not yet released.** There are no macOS downloads: you build the app bundle yourself (see [Build & Run](#build--run)). What has been checked so far, on an Intel Mac (macOS 13) and an Apple Silicon Mac (M5, macOS 26): the app builds, passes its tests, starts as a menu bar app and asks for its permissions. On Apple Silicon, dictation has also been used hands-on with every local engine (Parakeet, Whisper, Gemma 4) and with speech cleanup. On the Intel Mac, dictating end to end with the hotkey and the paste has not been confirmed yet.
 

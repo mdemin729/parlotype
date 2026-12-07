@@ -1090,14 +1090,9 @@ public class AudioPipelineTests
             new FakeKeyboardLayoutService(), new FakeMicrophoneEnumerator(),
             NullLogger<AudioPipelineService>.Instance);
 
-        TranscriptionResult? transcription = null;
         var transcriptionReceived = new TaskCompletionSource<TranscriptionResult>();
 
-        pipeline.TranscriptionAvailable += (_, e) =>
-        {
-            transcription = e.Result;
-            transcriptionReceived.TrySetResult(e.Result);
-        };
+        pipeline.TranscriptionAvailable += (_, e) => transcriptionReceived.TrySetResult(e.Result);
 
         // Act: start pipeline and feed audio
         await pipeline.StartAsync(PipelineMode.Batch);

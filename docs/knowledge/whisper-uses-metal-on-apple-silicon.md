@@ -8,7 +8,7 @@ verified: 2026-12-01
 # Whisper runs on the GPU through Metal on Apple Silicon, under the name Cpu
 
 Measured with Whisper.net 1.9.1 on an Apple M5, macOS 26.6
-([ADR-078](../decisions/078-macos-support.md)). Re-measure when Whisper.net is bumped.
+([ADR-079](../decisions/079-macos-support.md)). Re-measure when Whisper.net is bumped.
 
 ## What happens
 

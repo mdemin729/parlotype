@@ -4,11 +4,11 @@ date: 2026-12-06
 amends: [026, 073, 074]
 ---
 
-# 079. The automatic llama-server build on Apple Silicon, and selecting a first install
+# 080. The automatic llama-server build on Apple Silicon, and selecting a first install
 
 ## Context
 
-The first hands-on run of the Apple Silicon build ([ADR-078](078-macos-support.md)) found
+The first hands-on run of the Apple Silicon build ([ADR-079](079-macos-support.md)) found
 that neither feature that needs `llama-server` could be set up there. The server itself was
 not at fault: the upstream arm64 build starts, loads Gemma 4 E4B in 9 s and cleans a
 sentence with S1-mini at about 200 tokens per second. Both failures were in how Parlotype

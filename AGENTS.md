@@ -7,7 +7,7 @@ Instructions for coding agents in this repository. Every statement here must sta
 Parlotype is a **local-by-default** voice-to-text tray app (.NET 10, Avalonia 12): a global
 hotkey starts the microphone and the recognized text is pasted into the focused window. In
 local mode audio never leaves the machine. It runs on Windows and on macOS (Intel and Apple
-Silicon, [ADR-078](docs/decisions/078-macos-support.md)); the macOS build is not released
+Silicon, [ADR-079](docs/decisions/079-macos-support.md)); the macOS build is not released
 yet (`plans/2026-11-14-macos-release-readiness/`).
 
 - Local engines: **Parakeet TDT v3 via sherpa-onnx (default**, CPU-only, 25 European

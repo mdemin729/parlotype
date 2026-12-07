@@ -285,7 +285,7 @@ public sealed class SpeechCleanupCoreTests
     public void PickAutomaticVariant_TakesTheMetalBuild_OnAppleSilicon()
     {
         // What the catalog holds on an arm64 Mac: upstream publishes no CPU
-        // build there, only Metal and KleidiAI (ADR-079).
+        // build there, only Metal and KleidiAI (ADR-080).
         IReadOnlyList<LlamaServerReleaseGroup> groups =
         [
             new("b200", [MacVariant("b200", LlamaServerBackend.KleidiAi), MacVariant("b200", LlamaServerBackend.Metal)]),

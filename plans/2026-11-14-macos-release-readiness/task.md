@@ -9,7 +9,7 @@ started:
 
 ## Problem
 
-[ADR-078](../../docs/decisions/078-macos-support.md) added the macOS platform layer and it
+[ADR-079](../../docs/decisions/079-macos-support.md) added the macOS platform layer and it
 was checked as far as one Intel Mac on macOS 13.7 and no person at the keyboard could take
 it: the app builds, passes its tests, starts as a menu bar app and waits for its two
 permissions. Everything behind those permissions is unverified, nothing has run on Apple
@@ -90,7 +90,7 @@ Machine: MacBook with an Apple M5, macOS 26.6, .NET SDK 10.0.404.
 - [x] Speech cleanup switches on and cleans a dictation, and Gemma 4 starts and
       transcribes. (2026-12-06, hands-on, llama.cpp b12774 Metal. Both had failed in the
       first run, for reasons that were not the server's; fixed by
-      [ADR-079](../../docs/decisions/079-llama-server-automatic-choice-on-apple-silicon.md).)
+      [ADR-080](../../docs/decisions/080-llama-server-automatic-choice-on-apple-silicon.md).)
 - [ ] Source language "Keyboard layout" resolves and does not crash: Text Input Sources
       abort the process on macOS 14+ if called off the main thread, and the dispatch path
       has only been exercised through its timeout.

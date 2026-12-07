@@ -115,7 +115,7 @@ public sealed class LlamaCppSettingsViewModelManagedTests : IDisposable
     {
         // The first install on a machine: nothing else could be meant, and
         // leaving it unselected fails the next recording with "no llama-server
-        // is configured" right after the user installed one (ADR-079).
+        // is configured" right after the user installed one (ADR-080).
         var variant = SampleVariant();
         _catalog.SetGroups(new LlamaServerReleaseGroup("b9198", new[] { variant }));
         var vm = NewVm();

@@ -532,7 +532,7 @@ public partial class LlamaCppSettingsViewModel : SettingsSectionViewModelBase
 
     /// <summary>
     /// Makes a build that was just installed the active one when the current
-    /// configuration has no server that could start (ADR-079): the first
+    /// configuration has no server that could start (ADR-080): the first
     /// install on a machine, or one made after the selected build was removed.
     /// A configuration that works is left alone, a manual folder included, so
     /// installing a second build side by side changes nothing until the user
