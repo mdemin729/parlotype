@@ -279,7 +279,7 @@ public partial class SpeechCleanupSettingsViewModel : SettingsSectionViewModelBa
         {
             // Our own finding, not the system's: there is no outside wording to
             // show, and the status line already says setup did not finish.
-            _logger.LogError("Speech cleanup setup failed: the llama.cpp catalog has no CPU build");
+            _logger.LogError("Speech cleanup setup failed: the llama.cpp catalog has no build that can be installed automatically");
             RevertSwitch();
             SetStatus(StatusLabel.SetupFailed);
         }
@@ -327,8 +327,9 @@ public partial class SpeechCleanupSettingsViewModel : SettingsSectionViewModelBa
     /// </summary>
     /// <remarks>
     /// In order: keep the active install if it works; otherwise select a managed
-    /// install that is already on disk; otherwise install the newest CPU build
-    /// (see <see cref="LlamaServerVariantPicker"/> for why CPU). Selecting an
+    /// install that is already on disk; otherwise install the build
+    /// <see cref="LlamaServerVariantPicker"/> picks (CPU, or Metal on Apple
+    /// Silicon). Selecting an
     /// install changes the one the Gemma 4 engine uses too, but only ever away
     /// from a selection whose executable does not exist.
     /// </remarks>
@@ -346,7 +347,7 @@ public partial class SpeechCleanupSettingsViewModel : SettingsSectionViewModelBa
             if (_catalog is null || _serverInstaller is null)
                 return false;
 
-            var variant = LlamaServerVariantPicker.PickCpuVariant(
+            var variant = LlamaServerVariantPicker.PickAutomaticVariant(
                 await _catalog.FetchAsync(forceRefresh: false));
             if (variant is null)
                 throw new NoServerBuildException();
@@ -497,7 +498,7 @@ public partial class SpeechCleanupSettingsViewModel : SettingsSectionViewModelBa
             item.RefreshText();
     }
 
-    /// <summary>The release list offers no CPU build for this OS and architecture.</summary>
+    /// <summary>The release list offers no build for this OS and architecture that can be installed without asking which.</summary>
     private sealed class NoServerBuildException : Exception;
 
     private sealed class DesignSettingsService : ISettingsService

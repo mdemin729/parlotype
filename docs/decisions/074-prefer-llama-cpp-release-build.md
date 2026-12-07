@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-11-13
 amends: [026, 073]
+amended-by: [079]
 ---
 
 # 074. Prefer the llama.cpp build that upstream's versioned release names

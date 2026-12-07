@@ -63,15 +63,37 @@ here is Whisper.
 
 ### 2. Verify on Apple Silicon (macOS 15 or later)
 
-- [ ] `scripts/build-macos-app.sh --arch arm64` on the machine itself, then everything in
-      section 1.
-- [ ] Parakeet is the default and transcribes; Silero VAD loads from sherpa-onnx's own
-      ONNX Runtime (no "fallback ONNX Runtime" line in the log).
+Machine: MacBook with an Apple M5, macOS 26.6, .NET SDK 10.0.404.
+
+- [x] `dotnet build Parlotype.slnx` with no warnings and `dotnet test` on that machine,
+      including that nothing hangs. (2026-12-01: Parlotype.Tests 1023 passed,
+      Parlotype.Desktop.Tests 763 passed and 27 skipped, Parlotype.Benchmark.Tests 114
+      passed; the same counts as on Intel.)
+- [x] `scripts/build-macos-app.sh` on the machine itself builds an arm64 bundle with no
+      Intel or Windows binary in it, and the bundle starts. (2026-12-01: 157 MB, every
+      Mach-O file is arm64; it starts as a menu bar app, the log says
+      `Microphone enumerator initialized`, and it waits for Accessibility.)
+- [x] Parakeet is the default and transcribes; Silero VAD loads from sherpa-onnx's own
+      ONNX Runtime. (2026-12-01, through the benchmark CLI and the test suite: Parakeet
+      TDT v3 int8 loaded in 1.5 s and transcribed a 21 s clip correctly in 0.53 s. The
+      Silero VAD tests pass, and no build for arm64 contains the fallback runtime.)
+- [x] Whisper: which backend loads (CPU or Metal), and how fast. (2026-12-01: Metal.
+      `base.en` transcribes the 21 s clip in 0.19 s on the GPU and 0.35 s with the GPU
+      switched off. The app reports the runtime as "Cpu" all the same; see
+      [`whisper-uses-metal-on-apple-silicon`](../../docs/knowledge/whisper-uses-metal-on-apple-silicon.md)
+      and section 3.)
+- [ ] Everything in section 1, on this machine: the permissions, the hotkey, the paste,
+      the windows, the keychain, `llama-server`, start at login. (2026-12-01, seen so
+      far: after Accessibility was switched on, the log said
+      `Accessibility access granted — global hotkeys are now active` without a restart.)
+- [x] Dictation with Parakeet and with Whisper, from the app. (2026-12-06, hands-on.)
+- [x] Speech cleanup switches on and cleans a dictation, and Gemma 4 starts and
+      transcribes. (2026-12-06, hands-on, llama.cpp b12774 Metal. Both had failed in the
+      first run, for reasons that were not the server's; fixed by
+      [ADR-079](../../docs/decisions/079-llama-server-automatic-choice-on-apple-silicon.md).)
 - [ ] Source language "Keyboard layout" resolves and does not crash: Text Input Sources
       abort the process on macOS 14+ if called off the main thread, and the dispatch path
       has only been exercised through its timeout.
-- [ ] Whisper: which backend loads (CPU or Metal), and how fast.
-- [ ] `dotnet test` on that machine, including that nothing hangs.
 
 ### 3. Things known to be unfinished
 
@@ -82,6 +104,11 @@ here is Whisper.
       `InfoPlist.strings` per language, generated from resx so it stays in the pipeline.
 - [ ] Hide or disable the Parakeet card on macOS older than 14.4 instead of letting it be
       selected and fail (needs new copy in every language).
+- [ ] Whisper's runtime setting on a Mac. Whisper.net's macOS "Cpu" runtime carries the
+      Metal backend and uses the GPU by default, so the app shows "Cpu" while running on
+      the GPU, "CPU" in Settings does not switch the GPU off, and "Vulkan" can never
+      load. Decide what the setting offers on macOS and what the label says (new copy in
+      every language; an ADR, because it changes the Whisper subsystem).
 - [ ] Decide whether `HotkeyConflictDetector`'s reserved list should be per-OS: it blocks
       Windows shortcuts (Win+L, Win+E…) on a Mac, where those are ordinary Cmd shortcuts.
 - [ ] "Login Items" was renamed "Login Items & Extensions" in macOS 15, and in some

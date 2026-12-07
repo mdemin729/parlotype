@@ -2,7 +2,7 @@
 title: "macOS version floors of the bundled native libraries"
 area: "macos"
 summary: "sherpa-onnx 1.13.3's ONNX Runtime needed macOS 14.4; 2.0.3's loads on 13 and runs Parakeet there. Whisper.net declares 15.0 but loads on 13, .NET 10 supports 15+ but runs from 12, and three publish filters written for Windows break a macOS publish."
-verified: 2026-11-24
+verified: 2026-12-01
 ---
 
 # macOS version floors of the bundled native libraries
@@ -19,14 +19,22 @@ built around:
 | Library | Package | Declares (`minos`) | Actually needs |
 |---|---|---|---|
 | `libonnxruntime.dylib` (x64) | `org.k2fsa.sherpa.onnx.runtime.osx-x64` 2.0.3 | 10.15 | **Loads on 13.7.** `MLComputePlan` is still imported, but as a weak symbol. |
-| `libonnxruntime.dylib` (arm64) | `…osx-arm64` 2.0.3 | 11.0 | the same weak import; not run |
+| `libonnxruntime.dylib` (arm64) | `…osx-arm64` 2.0.3 | 11.0 | the same weak import. Loads and runs on macOS 26.6 (M5); not tried on anything older. |
 | `libsherpa-onnx-c-api.dylib` | same | 10.15 | links `@rpath/libonnxruntime.dylib`, no version in the name any more |
-| `libwhisper.dylib` | `Whisper.net.Runtime` 1.9.1 | 15.0 | unchanged: still loads on 13.7 |
+| `libwhisper.dylib` | `Whisper.net.Runtime` 1.9.1 | 15.0 | unchanged: still loads on 13.7 (x64). On arm64, run on macOS 26.6 only. |
 | `libuiohook.dylib` | `SharpHook` 8.0.3 | 10.15 (x64), 11.0 (arm64) | |
 
 Checked by running it, not only by reading the headers: through sherpa-onnx 2.0.3 with the
 app's own configuration, Parakeet TDT v3 loaded on macOS 13.7.8 (Intel, i7-7820HQ) in
 4.5 s and transcribed a 6.0 s Russian clip in 0.54 s, correctly, three times.
+
+On Apple Silicon (2026-12-01, an M5 on macOS 26.6, the arm64 packages above): Parakeet
+TDT v3 loaded in 1.5 s and transcribed a 21 s English clip in 0.53 s, the Silero VAD tests
+pass on sherpa-onnx's ONNX Runtime, and Whisper transcribes on the GPU
+([`whisper-uses-metal-on-apple-silicon`](whisper-uses-metal-on-apple-silicon.md)). The
+arm64 `libsherpa-onnx-c-api.dylib` declares 11.0, not 10.15. No arm64 Mac older than
+macOS 26 was available, so the macOS 15 floor for Apple Silicon is still what the
+libraries declare, not something measured.
 
 **The code has not caught up with this.** `SpeechEngineDefaults.IsParakeetAvailable` still
 says Parakeet needs macOS 14.4, and `LegacyOnnxRuntime` still loads Microsoft's 1.18.1 for

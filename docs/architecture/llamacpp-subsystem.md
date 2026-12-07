@@ -46,7 +46,7 @@ dependency on speech. Both consumers use them unchanged.
 | `ILlamaCppServerLifecycle` / `CompositeLlamaServerLifecycle` | Core / Platform | Stops running sidecars so the installer can replace their files. Each consumer implements the interface for its own process; DI hands the installer a composite over both (ADR-073). |
 | `LlamaServerPathResolver` | Platform | The one rule for which `llama-server.exe` (`llama-server` off Windows) to launch: a managed active install, else the manual folder, else none. Used by both consumers. |
 | `LlamaServerProcess` | Platform | One spawned server: start with an argument list, poll `/health`, stop. Used by the cleanup consumer; the Gemma 4 recognizer predates it and keeps its own copy of this logic. |
-| `LlamaServerVariantPicker` | Core | Picks a CPU build for features that install a server on the user's behalf: the released build's when the catalog marks one, otherwise the newest. |
+| `LlamaServerVariantPicker` | Core | Picks the build for features that install a server on the user's behalf: CPU, or Metal on Apple Silicon, where upstream publishes no CPU build (ADR-079). The released build's when the catalog marks one, otherwise the newest. |
 | `StreamingFileDownloader` | Platform (`Speech` namespace, shared) | HTTP → temp → atomic-move helper with SHA-256 verification. Used by the Whisper, Parakeet and Gemma 4 model download services and the installer. |
 | `LlamaServerInstallDialogService` | Desktop | UI wrapper around `LlamaServerInstaller`; opens the generalized `ModelDownloadDialog` and maps installer phase strings to friendly status text. |
 | `SettingsKeys.LlamaCppActiveInstall` / `LlamaCppServerFolder` / `LlamaCppPort` | Core | Persisted configuration for the server itself (workload-neutral). |
@@ -449,7 +449,7 @@ manual-folder option.
 | `StreamingFileDownloader` | Platform | Shared HTTP → temp-file → atomic-rename helper. Reused by the model download services and the installer. |
 | `ILlamaCppServerLifecycle` | Core | Implemented by both consumers and composed by `CompositeLlamaServerLifecycle`. Each `StopForReplacementAsync` delegates to that consumer's `UnloadAsync`, so the installer releases every Windows file lock on `llama-server.exe` before deleting it. |
 | `LlamaServerInstallDialogService` | Desktop | Implements `ILlamaServerInstaller`; opens the generalized `ModelDownloadDialog` and maps the installer's phase strings (`downloading`, `downloading-companion`, `verifying`, `extracting`, `finalizing`) to friendly status text. Registered in `App.axaml.cs` as an override of the Platform default. |
-| `LlamaCppSettingsViewModel` / `LlamaCppSettingsView` | Desktop | Sections: Active server, Update banner, Installed (RadioButton + Uninstall per row), Manual install (distinct background + "Not managed by Parlotype" badge), Available builds, port + Save/Reset. The released build's rows carry upstream's version as a badge, and the banner shows when every installed build is older than the released build; with no released build known it compares against the newest build by tag. |
+| `LlamaCppSettingsViewModel` / `LlamaCppSettingsView` | Desktop | Sections: Active server, Update banner, Installed (RadioButton + Uninstall per row), Manual install (distinct background + "Not managed by Parlotype" badge), Available builds, port + Save/Reset. A build installed here becomes the active one when no working server is selected (ADR-079). The released build's rows carry upstream's version as a badge, and the banner shows when every installed build is older than the released build; with no released build known it compares against the newest build by tag. |
 
 ### Install flow (success path)
 
@@ -630,7 +630,8 @@ The Speech cleanup settings page turns the feature on with one switch. It
 downloads the model if missing, then makes sure a server is selected: the
 active install if its executable exists, else a managed install already on
 disk, else the CPU build of llama.cpp's current release, or the newest CPU
-build when the catalog marks no release (`LlamaServerVariantPicker`). Selecting an install writes
+build when the catalog marks no release (`LlamaServerVariantPicker`; on Apple
+Silicon, where there is no CPU build, the Metal one). Selecting an install writes
 `LlamaCppActiveInstall`, the same selector the Gemma 4 engine reads. The
 llama.cpp server page is shown in the navigation while cleanup is on, as
 well as while Gemma 4 is the engine.

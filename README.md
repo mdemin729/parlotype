@@ -23,7 +23,7 @@ Parlotype is a **local-by-default** voice-to-text desktop application: on-device
 
 Parlotype runs on **Windows** and on **macOS** (Intel and Apple Silicon, [ADR-078](docs/decisions/078-macos-support.md)). Linux is planned.
 
-**macOS is new and not yet released.** There are no macOS downloads: you build the app bundle yourself (see [Build & Run](#build--run)). What has been checked so far is an Intel Mac on macOS 13: the app builds, passes its tests, starts as a menu bar app and asks for its permissions. Dictating end to end, and anything on Apple Silicon, has not been confirmed on a real machine yet.
+**macOS is new and not yet released.** There are no macOS downloads: you build the app bundle yourself (see [Build & Run](#build--run)). What has been checked so far, on an Intel Mac (macOS 13) and an Apple Silicon Mac (M5, macOS 26): the app builds, passes its tests, starts as a menu bar app and asks for its permissions. On Apple Silicon, dictation has also been used hands-on with every local engine (Parakeet, Whisper, Gemma 4) and with speech cleanup. On the Intel Mac, dictating end to end with the hotkey and the paste has not been confirmed yet.
 
 - **macOS version.** macOS 15 or later. Intel Macs on older systems also work (checked on macOS 13.7), with **Whisper as the default engine**: Parakeet needs macOS 14.4.
 - **Permissions.** macOS asks for two: **Microphone**, and **Accessibility** (System Settings → Privacy & Security), which is what lets an app see a global hotkey and paste into another app. The hotkey starts working as soon as Accessibility is switched on; no restart is needed.
@@ -165,7 +165,7 @@ out properly. It works after any engine, including the default CPU-only Parakeet
 - **Local.** The work is done by **S1-mini by Superwhisper**, a 462 MB model built for this
   one task, running in a `llama-server` process on your machine. No text leaves it.
 - **One switch.** Turning it on downloads the model and, if none is installed, a CPU build of
-  `llama-server`, asking before each. If you decline, it stays off.
+  `llama-server` (on Apple Silicon, the Metal build), asking before each. If you decline, it stays off.
 - **Fast.** On a desktop CPU a typical dictation is cleaned in 0.2–0.6 s
   ([measurements](docs/research/2026-11-13-gemma4-engine-review/s1-mini-measurements.md)).
 - **Style options.** Four writing styles from casual to formal, optional bullet lists, and an
