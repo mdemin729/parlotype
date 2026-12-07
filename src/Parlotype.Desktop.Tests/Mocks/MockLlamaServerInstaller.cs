@@ -45,6 +45,18 @@ public sealed class MockLlamaServerInstaller : ILlamaServerInstaller
             CompanionSha256: variant.CompanionSha256,
             InstalledAt: _now());
         await _registry.AddOrUpdateAsync(record, cancellationToken);
+
+        // A real install leaves its folder and the server executable on disk,
+        // which is what a file-backed registry reads as "valid" and what the
+        // settings page reads as "can start". A registry double that already
+        // says valid has no folder to make.
+        var install = (await _registry.GetManagedAsync(id, cancellationToken))!;
+        if (install.IsValid)
+            return install;
+
+        Directory.CreateDirectory(install.AbsolutePath);
+        await File.WriteAllBytesAsync(
+            Path.Combine(install.AbsolutePath, LlamaServerPathResolver.ExecutableName), [], cancellationToken);
         return (await _registry.GetManagedAsync(id, cancellationToken))!;
     }
 

@@ -509,7 +509,8 @@ public partial class LlamaCppSettingsViewModel : SettingsSectionViewModelBase
         CatalogErrorMessage = null;
         try
         {
-            await _installer.InstallAsync(row.Variant, progress: null);
+            var install = await _installer.InstallAsync(row.Variant, progress: null);
+            await SelectIfNoServerWorksAsync(install);
             await ReloadInstalledAndActiveAsync();
             // Reflect the newly-installed item in the Available list (badge it as installed).
             await RecomputeAvailableInstalledFlagsAsync();
@@ -527,6 +528,58 @@ public partial class LlamaCppSettingsViewModel : SettingsSectionViewModelBase
         {
             IsInstallInProgress = false;
         }
+    }
+
+    /// <summary>
+    /// Makes a build that was just installed the active one when the current
+    /// configuration has no server that could start (ADR-080): the first
+    /// install on a machine, or one made after the selected build was removed.
+    /// A configuration that works is left alone, a manual folder included, so
+    /// installing a second build side by side changes nothing until the user
+    /// picks it.
+    /// </summary>
+    /// <remarks>
+    /// Never throws: the build is on disk either way, and a failure here must
+    /// not keep it out of the Installed list.
+    /// </remarks>
+    private async Task SelectIfNoServerWorksAsync(LlamaServerInstall install)
+    {
+        if (_registry is null)
+            return;
+
+        try
+        {
+            if (await HasLaunchableServerAsync())
+                return;
+
+            await _registry.SetActiveAsync(install.Id, LlamaServerSource.Managed);
+            _logger.LogInformation(
+                "Selected llama-server install {Id}: the configuration had no server that could start", install.Id);
+            await UnloadRecognizerAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not select llama-server install {Id} after installing it", install.Id);
+        }
+    }
+
+    /// <summary>
+    /// Whether the executable a recording would launch exists. The same rule
+    /// the recognizer follows: the active managed install, otherwise the saved
+    /// manual folder, whatever the selector says.
+    /// </summary>
+    private async Task<bool> HasLaunchableServerAsync()
+    {
+        var active = await _registry!.GetActiveAsync();
+        var folder = active is { Source: LlamaServerSource.Managed }
+            ? active.AbsolutePath
+            : await _settings.GetAsync<string>(SettingsKeys.LlamaCppServerFolder);
+
+        if (string.IsNullOrWhiteSpace(folder))
+            return false;
+
+        var executable = OperatingSystem.IsWindows() ? "llama-server.exe" : "llama-server";
+        return File.Exists(Path.Combine(folder.Trim(), executable));
     }
 
     [RelayCommand]

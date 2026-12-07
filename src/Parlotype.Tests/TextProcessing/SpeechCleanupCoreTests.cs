@@ -221,7 +221,7 @@ public sealed class SpeechCleanupCoreTests
         CompanionSha256: null);
 
     [Fact]
-    public void PickCpuVariant_TakesTheCpuBuildOfTheNewestRelease()
+    public void PickAutomaticVariant_TakesTheCpuBuildOfTheNewestRelease()
     {
         IReadOnlyList<LlamaServerReleaseGroup> groups =
         [
@@ -229,7 +229,7 @@ public sealed class SpeechCleanupCoreTests
             new("b100", [Variant("b100", LlamaServerBackend.Cpu)]),
         ];
 
-        var picked = LlamaServerVariantPicker.PickCpuVariant(groups);
+        var picked = LlamaServerVariantPicker.PickAutomaticVariant(groups);
 
         Assert.NotNull(picked);
         Assert.Equal("b200", picked.Build);
@@ -237,7 +237,7 @@ public sealed class SpeechCleanupCoreTests
     }
 
     [Fact]
-    public void PickCpuVariant_FallsBackToAnOlderRelease_WhenTheNewestHasNoCpuBuild()
+    public void PickAutomaticVariant_FallsBackToAnOlderRelease_WhenTheNewestHasNoCpuBuild()
     {
         IReadOnlyList<LlamaServerReleaseGroup> groups =
         [
@@ -245,11 +245,11 @@ public sealed class SpeechCleanupCoreTests
             new("b100", [Variant("b100", LlamaServerBackend.Cpu)]),
         ];
 
-        Assert.Equal("b100", LlamaServerVariantPicker.PickCpuVariant(groups)?.Build);
+        Assert.Equal("b100", LlamaServerVariantPicker.PickAutomaticVariant(groups)?.Build);
     }
 
     [Fact]
-    public void PickCpuVariant_PrefersTheReleasedBuild_OverANewerOne()
+    public void PickAutomaticVariant_PrefersTheReleasedBuild_OverANewerOne()
     {
         // Wherever the catalog puts it: the mark decides, not the position.
         IReadOnlyList<LlamaServerReleaseGroup> groups =
@@ -259,14 +259,14 @@ public sealed class SpeechCleanupCoreTests
             new("b100", [Variant("b100", LlamaServerBackend.Cpu)]),
         ];
 
-        var picked = LlamaServerVariantPicker.PickCpuVariant(groups);
+        var picked = LlamaServerVariantPicker.PickAutomaticVariant(groups);
 
         Assert.Equal("b150", picked?.Build);
         Assert.Equal(LlamaServerBackend.Cpu, picked?.Backend);
     }
 
     [Fact]
-    public void PickCpuVariant_FallsBackToTheNewestCpuBuild_WhenTheReleasedBuildHasNone()
+    public void PickAutomaticVariant_FallsBackToTheNewestCpuBuild_WhenTheReleasedBuildHasNone()
     {
         IReadOnlyList<LlamaServerReleaseGroup> groups =
         [
@@ -275,7 +275,36 @@ public sealed class SpeechCleanupCoreTests
             new("b100", [Variant("b100", LlamaServerBackend.Cpu)]),
         ];
 
-        Assert.Equal("b200", LlamaServerVariantPicker.PickCpuVariant(groups)?.Build);
+        Assert.Equal("b200", LlamaServerVariantPicker.PickAutomaticVariant(groups)?.Build);
+    }
+
+    private static LlamaServerVariant MacVariant(string build, LlamaServerBackend backend) =>
+        Variant(build, backend) with { Os = LlamaServerOs.MacOs, Arch = LlamaServerArch.Arm64 };
+
+    [Fact]
+    public void PickAutomaticVariant_TakesTheMetalBuild_OnAppleSilicon()
+    {
+        // What the catalog holds on an arm64 Mac: upstream publishes no CPU
+        // build there, only Metal and KleidiAI (ADR-080).
+        IReadOnlyList<LlamaServerReleaseGroup> groups =
+        [
+            new("b200", [MacVariant("b200", LlamaServerBackend.KleidiAi), MacVariant("b200", LlamaServerBackend.Metal)]),
+            new("b150", [MacVariant("b150", LlamaServerBackend.KleidiAi), MacVariant("b150", LlamaServerBackend.Metal)], "v1.0.0"),
+        ];
+
+        var picked = LlamaServerVariantPicker.PickAutomaticVariant(groups);
+
+        Assert.Equal("b150", picked?.Build);
+        Assert.Equal(LlamaServerBackend.Metal, picked?.Backend);
+    }
+
+    [Fact]
+    public void PickAutomaticVariant_PrefersCpuOverMetal_WhenAReleaseHasBoth()
+    {
+        IReadOnlyList<LlamaServerReleaseGroup> groups =
+            [new("b200", [MacVariant("b200", LlamaServerBackend.Metal), MacVariant("b200", LlamaServerBackend.Cpu)])];
+
+        Assert.Equal(LlamaServerBackend.Cpu, LlamaServerVariantPicker.PickAutomaticVariant(groups)?.Backend);
     }
 
     [Theory]
@@ -295,12 +324,12 @@ public sealed class SpeechCleanupCoreTests
     }
 
     [Fact]
-    public void PickCpuVariant_ReturnsNull_WhenNoReleaseHasACpuBuild()
+    public void PickAutomaticVariant_ReturnsNull_WhenNoReleaseHasABuildItCanChoose()
     {
         IReadOnlyList<LlamaServerReleaseGroup> groups =
             [new("b200", [Variant("b200", LlamaServerBackend.Vulkan)])];
 
-        Assert.Null(LlamaServerVariantPicker.PickCpuVariant(groups));
-        Assert.Null(LlamaServerVariantPicker.PickCpuVariant([]));
+        Assert.Null(LlamaServerVariantPicker.PickAutomaticVariant(groups));
+        Assert.Null(LlamaServerVariantPicker.PickAutomaticVariant([]));
     }
 }

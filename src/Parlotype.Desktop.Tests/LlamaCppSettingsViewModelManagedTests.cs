@@ -111,6 +111,104 @@ public sealed class LlamaCppSettingsViewModelManagedTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task InstallVariant_SelectsTheInstall_WhenNoServerIsSelected()
+    {
+        // The first install on a machine: nothing else could be meant, and
+        // leaving it unselected fails the next recording with "no llama-server
+        // is configured" right after the user installed one (ADR-080).
+        var variant = SampleVariant();
+        _catalog.SetGroups(new LlamaServerReleaseGroup("b9198", new[] { variant }));
+        var vm = NewVm();
+        await WaitForAsync(() => vm.Available.Count > 0);
+
+        await vm.InstallVariantCommand.ExecuteAsync(vm.Available.Single());
+
+        Assert.True(vm.IsManagedActive);
+        Assert.True(vm.Installed.Single().IsActive);
+        Assert.Equal(vm.Installed.Single().Id, vm.ActiveManagedInstall?.Id);
+    }
+
+    [AvaloniaFact]
+    public async Task InstallVariant_LeavesAWorkingSelectionAlone()
+    {
+        var first = SampleVariant(build: "b9000", backend: LlamaServerBackend.Cuda13);
+        var second = SampleVariant(build: "b9198", backend: LlamaServerBackend.Cpu);
+        _catalog.SetGroups(
+            new LlamaServerReleaseGroup("b9198", new[] { second }),
+            new LlamaServerReleaseGroup("b9000", new[] { first }));
+        var vm = NewVm();
+        await WaitForAsync(() => vm.Available.Count >= 2);
+
+        await vm.InstallVariantCommand.ExecuteAsync(
+            vm.Available.Single(r => r.Variant.Backend == LlamaServerBackend.Cuda13));
+        await vm.InstallVariantCommand.ExecuteAsync(
+            vm.Available.Single(r => r.Variant.Backend == LlamaServerBackend.Cpu));
+
+        Assert.Equal(2, vm.Installed.Count);
+        Assert.Equal("b9000", vm.ActiveManagedInstall?.Build);
+    }
+
+    [AvaloniaFact]
+    public async Task InstallVariant_LeavesAWorkingManualFolderAlone()
+    {
+        // Saving a folder writes the folder and not the selector, and the
+        // recognizer launches from it all the same. A managed build installed
+        // next to it must not take over.
+        var ct = TestContext.Current.CancellationToken;
+        var manual = Path.Combine(_root, "my-llama");
+        Directory.CreateDirectory(manual);
+        await File.WriteAllBytesAsync(Path.Combine(manual, LlamaServerPathResolver.ExecutableName), [], ct);
+        await _settings.SetAsync(SettingsKeys.LlamaCppServerFolder, manual, ct);
+
+        _catalog.SetGroups(new LlamaServerReleaseGroup("b9198", new[] { SampleVariant() }));
+        var vm = NewVm();
+        await WaitForAsync(() => vm.Available.Count > 0);
+
+        await vm.InstallVariantCommand.ExecuteAsync(vm.Available.Single());
+
+        Assert.Single(vm.Installed);
+        Assert.False(vm.IsManagedActive);
+        Assert.Null(await _registry.GetActiveAsync(ct));
+    }
+
+    [AvaloniaFact]
+    public async Task InstallVariant_SelectsTheInstall_WhenTheManualFolderHasNoServer()
+    {
+        // "Manual" is selected and the folder exists, but nothing in it can be
+        // launched: the next recording would fail with "llama-server not found".
+        var ct = TestContext.Current.CancellationToken;
+        var manual = Path.Combine(_root, "empty-folder");
+        Directory.CreateDirectory(manual);
+        await _settings.SetAsync(SettingsKeys.LlamaCppServerFolder, manual, ct);
+        await _registry.SetActiveAsync(installId: null, LlamaServerSource.Manual, ct);
+
+        _catalog.SetGroups(new LlamaServerReleaseGroup("b9198", new[] { SampleVariant() }));
+        var vm = NewVm();
+        await WaitForAsync(() => vm.Available.Count > 0);
+
+        await vm.InstallVariantCommand.ExecuteAsync(vm.Available.Single());
+
+        Assert.True(vm.IsManagedActive);
+        Assert.Equal(vm.Installed.Single().Id, vm.ActiveManagedInstall?.Id);
+    }
+
+    [AvaloniaFact]
+    public async Task InstallVariant_SelectsTheInstall_WhenTheSelectedBuildIsGone()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await _registry.SetActiveAsync("b1-removed-long-ago", LlamaServerSource.Managed, ct);
+
+        _catalog.SetGroups(new LlamaServerReleaseGroup("b9198", new[] { SampleVariant() }));
+        var vm = NewVm();
+        await WaitForAsync(() => vm.Available.Count > 0);
+
+        await vm.InstallVariantCommand.ExecuteAsync(vm.Available.Single());
+
+        Assert.True(vm.IsManagedActive);
+        Assert.Equal(vm.Installed.Single().Id, vm.ActiveManagedInstall?.Id);
+    }
+
+    [AvaloniaFact]
     public async Task UninstallInstall_RemovesFromList_AndClearsInstalledBadge()
     {
         var variant = SampleVariant();

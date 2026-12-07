@@ -118,7 +118,7 @@ public sealed class SpeechRecognizerFactoryTests
     }
 
     [Fact]
-    public async Task GetRecognizerAsync_UnknownEngine_FallsBackToParakeet()
+    public async Task GetRecognizerAsync_UnknownEngine_FallsBackToTheDefaultEngine()
     {
         var (factory, settings) = Create();
         await settings.SetAsync(SettingsKeys.SpeechEngine, "NotARealEngine");
