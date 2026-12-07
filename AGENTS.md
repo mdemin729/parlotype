@@ -6,16 +6,14 @@ Instructions for coding agents in this repository. Every statement here must sta
 
 Parlotype is a **local-by-default** voice-to-text tray app (.NET 10, Avalonia 12): a global
 hotkey starts the microphone and the recognized text is pasted into the focused window. In
-local mode audio never leaves the machine. It runs on Windows and on macOS (Intel and Apple
-Silicon, [ADR-079](docs/decisions/079-macos-support.md)); the macOS build is not released
-yet and its dictation path has not been confirmed on a real machine
-(`plans/2026-11-14-macos-release-readiness/`).
+local mode audio never leaves the machine. It runs on Windows and on macOS (Apple Silicon
+only, [ADR-079](docs/decisions/079-macos-support.md)/[081](docs/decisions/081-macos-apple-silicon-only.md)); the macOS build is not released
+yet (`plans/2026-11-14-macos-release-readiness/`).
 
 - Local engines: **Parakeet TDT v3 via sherpa-onnx (default**, CPU-only, 25 European
   languages, always auto-detected, [ADR-041](docs/decisions/041-parakeet-v3-sherpa-onnx.md)/[042](docs/decisions/042-parakeet-default-language-ux.md)),
   Whisper.net (~99 languages, translate-to-English) and Gemma 4 via a managed `llama-server`.
-  On macOS older than 14.4 Parakeet cannot load and the default is Whisper; read the
-  default through `SpeechEngineDefaults`, never as a literal.
+  Read the default engine through `SpeechEngineDefaults`, never as a literal.
 - Opt-in speech cleanup: after any engine, a local model (S1-mini via its own
   `llama-server` process, English only) rewrites the recognized text before it is pasted.
   Any failure pastes the raw text ([ADR-073](docs/decisions/073-speech-cleanup-s1-mini.md)).

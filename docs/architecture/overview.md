@@ -74,9 +74,7 @@ All engines sit behind one `ISpeechRecognizer` contract. The registered singleto
 `DelegatingSpeechRecognizer`. On each `InitializeAsync` it asks `SpeechRecognizerFactory`
 which engine `SettingsKeys.SpeechEngine` names and forwards every call to that recognizer.
 An unset or unparsable value means `SpeechEngineDefaults.Default`: Parakeet
-([ADR-042](../decisions/042-parakeet-default-language-ux.md)), except on macOS older than
-14.4, where Parakeet's runtime cannot load and the default is Whisper
-([ADR-079](../decisions/079-macos-support.md)).
+([ADR-042](../decisions/042-parakeet-default-language-ux.md)).
 Switching engines is an `UnloadAsync` → `InitializeAsync` cycle
 ([ADR-017](../decisions/017-whisper-model-hot-swap.md)); the pipeline above never knows
 which engine it is talking to.
@@ -140,8 +138,9 @@ lost Whisper to one of them
 
 ## Platforms
 
-Windows and macOS (Intel and Apple Silicon) are supported
-([ADR-079](../decisions/079-macos-support.md)). The difference between them is confined
+Windows and macOS on Apple Silicon are supported
+([ADR-079](../decisions/079-macos-support.md),
+[ADR-081](../decisions/081-macos-apple-silicon-only.md)). The difference between them is confined
 to three places:
 
 - **Which Platform class implements a Core contract.** Chosen in

@@ -65,7 +65,6 @@ jobs:
           # Adding a platform is adding a row here — nothing below reads a RID,
           # a runner or a channel except through `matrix`:
           # - { rid: osx-arm64, runner: macos-14,      channel: osx,   main_exe: Parlotype }
-          # - { rid: osx-x64,   runner: macos-13,      channel: osx,   main_exe: Parlotype }
           # - { rid: linux-x64, runner: ubuntu-latest, channel: linux, main_exe: Parlotype }
 
     steps:

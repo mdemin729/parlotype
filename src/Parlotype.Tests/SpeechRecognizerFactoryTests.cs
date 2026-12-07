@@ -125,11 +125,6 @@ public sealed class SpeechRecognizerFactoryTests
 
         var recognizer = await factory.GetRecognizerAsync();
 
-        // Parakeet wherever it can run; Whisper on macOS older than 14.4, where
-        // its ONNX Runtime does not load (ADR-079).
-        if (SpeechEngineDefaults.Default == SpeechEngine.Parakeet)
-            Assert.IsType<ParakeetSpeechRecognizer>(recognizer);
-        else
-            Assert.IsType<WhisperSpeechRecognizer>(recognizer);
+        Assert.IsType<ParakeetSpeechRecognizer>(recognizer);
     }
 }

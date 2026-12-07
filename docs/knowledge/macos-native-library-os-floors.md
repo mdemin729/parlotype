@@ -2,7 +2,7 @@
 title: "macOS version floors of the bundled native libraries"
 area: "macos"
 summary: "sherpa-onnx 1.13.3's ONNX Runtime needed macOS 14.4; 2.0.3's loads on 13 and runs Parakeet there. Whisper.net declares 15.0 but loads on 13, .NET 10 supports 15+ but runs from 12, and three publish filters written for Windows break a macOS publish."
-verified: 2026-11-24
+verified: 2026-12-06
 ---
 
 # macOS version floors of the bundled native libraries
@@ -19,24 +19,31 @@ built around:
 | Library | Package | Declares (`minos`) | Actually needs |
 |---|---|---|---|
 | `libonnxruntime.dylib` (x64) | `org.k2fsa.sherpa.onnx.runtime.osx-x64` 2.0.3 | 10.15 | **Loads on 13.7.** `MLComputePlan` is still imported, but as a weak symbol. |
-| `libonnxruntime.dylib` (arm64) | `…osx-arm64` 2.0.3 | 11.0 | the same weak import; not run |
+| `libonnxruntime.dylib` (arm64) | `…osx-arm64` 2.0.3 | 11.0 | the same weak import. Loads and runs on macOS 26.6 (M5); not tried on anything older. |
 | `libsherpa-onnx-c-api.dylib` | same | 10.15 | links `@rpath/libonnxruntime.dylib`, no version in the name any more |
-| `libwhisper.dylib` | `Whisper.net.Runtime` 1.9.1 | 15.0 | unchanged: still loads on 13.7 |
+| `libwhisper.dylib` | `Whisper.net.Runtime` 1.9.1 | 15.0 | unchanged: still loads on 13.7 (x64). On arm64, run on macOS 26.6 only. |
 | `libuiohook.dylib` | `SharpHook` 8.0.3 | 10.15 (x64), 11.0 (arm64) | |
 
 Checked by running it, not only by reading the headers: through sherpa-onnx 2.0.3 with the
 app's own configuration, Parakeet TDT v3 loaded on macOS 13.7.8 (Intel, i7-7820HQ) in
 4.5 s and transcribed a 6.0 s Russian clip in 0.54 s, correctly, three times.
 
-**The code has not caught up with this.** `SpeechEngineDefaults.IsParakeetAvailable` still
-says Parakeet needs macOS 14.4, and `LegacyOnnxRuntime` still loads Microsoft's 1.18.1 for
-the VAD below it. Both were right for 1.13.3 and are now more cautious than they need to
-be; nothing is broken by them. Whether to lift them is an open decision, because it also
-bears on which Macs are supported.
+On Apple Silicon (2026-12-01, an M5 on macOS 26.6, the arm64 packages above): Parakeet
+TDT v3 loaded in 1.5 s and transcribed a 21 s English clip in 0.53 s, the Silero VAD tests
+pass on sherpa-onnx's ONNX Runtime, and Whisper transcribes on the GPU
+([`whisper-uses-metal-on-apple-silicon`](whisper-uses-metal-on-apple-silicon.md)). The
+arm64 `libsherpa-onnx-c-api.dylib` declares 11.0, not 10.15. No arm64 Mac older than
+macOS 26 was available, so the macOS 15 floor for Apple Silicon is still what the
+libraries declare, not something measured.
+
+**Intel Macs are no longer supported**
+([ADR-081](../decisions/081-macos-apple-silicon-only.md)). The fallback ONNX Runtime and
+the Whisper-by-default rule that the 1.13.3 measurements below led to are gone from the
+code. The Intel rows stay as a dated record of what those libraries need.
 
 ## As measured for sherpa-onnx 1.13.3 (2026-11-14)
 
-What the rest of this note, ADR-079 and the workarounds in the code were written against.
+What ADR-079 and its Intel workarounds, since removed, were written against.
 
 ## What each library needs
 
@@ -55,7 +62,7 @@ What the rest of this note, ADR-079 and the workarounds in the code were written
 older system, it fails only when a symbol is missing. That is why Whisper works on 13 and
 ONNX Runtime does not.
 
-Two consequences Parlotype is built around:
+Two consequences:
 
 - SileroVad depends on `Microsoft.ML.OnnxRuntime.Gpu`, which has **no macOS natives at
   all**. On a Mac the managed ONNX Runtime finds the copy sherpa-onnx ships, as on
@@ -63,7 +70,7 @@ Two consequences Parlotype is built around:
   dictation with any engine, Whisper and the cloud ones included.
 - An older ONNX Runtime cannot stand in for sherpa-onnx's own: the C API library asks for
   1.24.4 by file name and by API version. It can stand in for the VAD, which is what
-  `LegacyOnnxRuntime` does on Intel Macs below 14.4.
+  Parlotype did on Intel Macs below 14.4 until ADR-081.
 
 ## How to check a new version
 

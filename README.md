@@ -21,15 +21,15 @@ Parlotype is a **local-by-default** voice-to-text desktop application: on-device
 
 ## Platform Support
 
-Parlotype runs on **Windows** and on **macOS** (Intel and Apple Silicon, [ADR-079](docs/decisions/079-macos-support.md)). Linux is planned.
+Parlotype runs on **Windows** and on **macOS** on Apple Silicon ([ADR-079](docs/decisions/079-macos-support.md), [ADR-081](docs/decisions/081-macos-apple-silicon-only.md)). Linux is planned.
 
-**macOS is new and not yet released.** There are no macOS downloads: you build the app bundle yourself (see [Build & Run](#build--run)). What has been checked so far is an Intel Mac on macOS 13: the app builds, passes its tests, starts as a menu bar app and asks for its permissions. Dictating end to end, and anything on Apple Silicon, has not been confirmed on a real machine yet.
+**macOS is new and not yet released.** There are no macOS downloads: you build the app bundle yourself (see [Build & Run](#build--run)). What has been checked so far, on one Apple Silicon Mac (M5, macOS 26): the app builds, passes its tests, starts as a menu bar app and asks for its permissions, and dictation has been used hands-on with every local engine (Parakeet, Whisper, Gemma 4) and with speech cleanup. Intel Macs are not supported.
 
-- **macOS version.** macOS 15 or later. Intel Macs on older systems also work (checked on macOS 13.7), with **Whisper as the default engine**: Parakeet needs macOS 14.4.
+- **macOS version.** macOS 15 or later, on Apple Silicon.
 - **Permissions.** macOS asks for two: **Microphone**, and **Accessibility** (System Settings → Privacy & Security), which is what lets an app see a global hotkey and paste into another app. The hotkey starts working as soon as Accessibility is switched on; no restart is needed.
 - **Hotkeys.** Hold **Right Command** to talk, or double-tap **Ctrl**. A MacBook has no Right Ctrl.
 - **API keys** are stored in the login keychain.
-- **Whisper runs on the CPU on Intel Macs.** Vulkan, the GPU runtime the app selects on Windows, does not exist on macOS.
+- **Whisper uses the GPU through Metal**, whatever the runtime setting says: Vulkan, the GPU runtime the app selects on Windows, does not exist on macOS, and the setting does not control Metal yet.
 
 **GPU acceleration** applies to the **Whisper** engine and runs on **any** Vulkan-capable GPU (AMD, Intel, NVIDIA), with automatic CPU fallback if no compatible GPU is detected. CUDA was dropped in [ADR-049](docs/decisions/049-drop-whisper-cuda-runtime.md) — NVIDIA cards are still accelerated, via Vulkan. The active runtime can be changed under **Settings → Speech engine → Whisper runtime**. Parakeet is **CPU-only by design** (see [ADR-041](docs/decisions/041-parakeet-v3-sherpa-onnx.md)) and needs no GPU to be fast; Gemma 4 acceleration depends on the `llama-server` build you install.
 
@@ -165,7 +165,7 @@ out properly. It works after any engine, including the default CPU-only Parakeet
 - **Local.** The work is done by **S1-mini by Superwhisper**, a 462 MB model built for this
   one task, running in a `llama-server` process on your machine. No text leaves it.
 - **One switch.** Turning it on downloads the model and, if none is installed, a CPU build of
-  `llama-server`, asking before each. If you decline, it stays off.
+  `llama-server` (on Apple Silicon, the Metal build), asking before each. If you decline, it stays off.
 - **Fast.** On a desktop CPU a typical dictation is cleaned in 0.2–0.6 s
   ([measurements](docs/research/2026-11-13-gemma4-engine-review/s1-mini-measurements.md)).
 - **Style options.** Four writing styles from casual to formal, optional bullet lists, and an
@@ -294,8 +294,8 @@ The app starts minimized to the system tray. Click the tray icon for an Open / S
 **macOS.** The same two commands build and run it, but run that way the app borrows the terminal's microphone and Accessibility permissions instead of asking for its own. To get the real application, build the bundle:
 
 ```bash
-scripts/build-macos-app.sh               # this Mac's architecture; --arch arm64 or x64 to choose
-open artifacts/macos/x64/Parlotype.app   # or artifacts/macos/arm64/…
+scripts/build-macos-app.sh
+open artifacts/macos/arm64/Parlotype.app
 ```
 
 It appears in the menu bar, not in the Dock. The bundle is signed ad hoc, which is enough for the Mac that built it; macOS treats each rebuild as a new app and asks for the permissions again.

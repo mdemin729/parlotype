@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 #
 # Builds Parlotype.app for macOS (ADR-079): publishes the desktop app
-# self-contained for one architecture, wraps it in an application bundle and
-# signs it.
+# self-contained for Apple Silicon, the only Mac architecture Parlotype
+# supports (ADR-081), wraps it in an application bundle and signs it.
 #
-#   scripts/build-macos-app.sh                      # this Mac's architecture
-#   scripts/build-macos-app.sh --arch arm64         # Apple Silicon, from any Mac
+#   scripts/build-macos-app.sh
 #   scripts/build-macos-app.sh --version 1.2.0 --sign "Developer ID Application: ..."
 #
-# The bundle lands in artifacts/macos/<arch>/Parlotype.app. A bundle is what
+# The bundle lands in artifacts/macos/arm64/Parlotype.app. A bundle is what
 # gives the app its own identity: macOS files the Accessibility and Microphone
 # grants under the bundle identifier, and a bare executable started from a
 # terminal borrows the terminal's instead.
@@ -18,14 +17,12 @@
 # notarization, which this script does not do.
 set -euo pipefail
 
-arch=""
 configuration="Release"
 version="0.0.0-dev"
 identity="-"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --arch) arch="$2"; shift 2 ;;
     --configuration) configuration="$2"; shift 2 ;;
     --version) version="$2"; shift 2 ;;
     --sign) identity="$2"; shift 2 ;;
@@ -39,22 +36,10 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
-if [ -z "$arch" ]; then
-  case "$(uname -m)" in
-    arm64) arch="arm64" ;;
-    *) arch="x64" ;;
-  esac
-fi
-
-case "$arch" in
-  # Intel: verified on macOS 13. Older systems get Whisper instead of Parakeet
-  # and the fallback ONNX Runtime for voice activity detection.
-  x64) min_macos="13.0" ;;
-  # Apple Silicon ships no fallback, and every such Mac can run macOS 15, the
-  # oldest release the bundled speech libraries declare support for.
-  arm64) min_macos="15.0" ;;
-  *) echo "Unsupported architecture '$arch' (use x64 or arm64)." >&2; exit 2 ;;
-esac
+# Apple Silicon only (ADR-081). macOS 15 is the oldest release the bundled
+# speech libraries declare support for, and every such Mac can run it.
+arch="arm64"
+min_macos="15.0"
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 rid="osx-$arch"

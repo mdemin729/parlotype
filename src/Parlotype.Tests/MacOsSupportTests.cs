@@ -115,11 +115,9 @@ public class MacOsRulesTests
     // --- Default engine ---
 
     [Fact]
-    public void The_Default_Engine_Is_Parakeet_Where_It_Can_Run_And_Whisper_Where_It_Cannot()
+    public void The_Default_Engine_Is_Parakeet()
     {
-        Assert.Equal(SpeechEngine.Parakeet, SpeechEngineDefaults.For(parakeetAvailable: true));
-        Assert.Equal(SpeechEngine.Whisper, SpeechEngineDefaults.For(parakeetAvailable: false));
-        Assert.Equal(SpeechEngineDefaults.For(SpeechEngineDefaults.IsParakeetAvailable), SpeechEngineDefaults.Default);
+        Assert.Equal(SpeechEngine.Parakeet, SpeechEngineDefaults.Default);
     }
 
     [Theory]
@@ -138,39 +136,6 @@ public class MacOsRulesTests
     public void A_Stored_Engine_Is_Honoured_Whatever_The_Default(string stored, SpeechEngine expected)
     {
         Assert.Equal(expected, SpeechEngineDefaults.Parse(stored));
-    }
-
-    [Fact]
-    public void Parakeet_Is_Available_Everywhere_But_Old_MacOs()
-    {
-        var expected = !OperatingSystem.IsMacOS() || OperatingSystem.IsMacOSVersionAtLeast(14, 4);
-
-        Assert.Equal(expected, SpeechEngineDefaults.IsParakeetAvailable);
-    }
-
-    // --- ONNX Runtime fallback ---
-
-    [Theory]
-    [InlineData(true, Architecture.X64, false, true)]    // Intel Mac, old macOS: the one case
-    [InlineData(true, Architecture.X64, true, false)]    // Intel Mac, current macOS
-    [InlineData(true, Architecture.Arm64, false, false)] // no fallback is shipped for Apple Silicon
-    [InlineData(false, Architecture.X64, false, false)]  // not a Mac
-    public void The_Fallback_Onnx_Runtime_Is_Used_Only_On_Intel_Macs_That_Cannot_Load_The_Bundled_One(
-        bool isMacOs, Architecture architecture, bool bundledRuntimeLoads, bool expected)
-    {
-        Assert.Equal(expected, LegacyOnnxRuntime.IsNeeded(isMacOs, architecture, bundledRuntimeLoads));
-    }
-
-    [Fact]
-    public void On_A_Mac_Build_The_Fallback_Onnx_Runtime_Is_Next_To_The_Tests()
-    {
-        // The csproj copies it only when building on macOS for Intel or for no
-        // particular runtime; a build that lost that item would leave an old
-        // Intel Mac without voice activity detection.
-        if (!OperatingSystem.IsMacOS() || RuntimeInformation.ProcessArchitecture != Architecture.X64)
-            return;
-
-        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, LegacyOnnxRuntime.RelativePath)));
     }
 
     // --- Launch agent target ---
