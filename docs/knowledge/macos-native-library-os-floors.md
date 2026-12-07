@@ -2,7 +2,7 @@
 title: "macOS version floors of the bundled native libraries"
 area: "macos"
 summary: "sherpa-onnx 1.13.3's ONNX Runtime needed macOS 14.4; 2.0.3's loads on 13 and runs Parakeet there. Whisper.net declares 15.0 but loads on 13, .NET 10 supports 15+ but runs from 12, and three publish filters written for Windows break a macOS publish."
-verified: 2026-12-01
+verified: 2026-12-06
 ---
 
 # macOS version floors of the bundled native libraries
@@ -36,15 +36,14 @@ arm64 `libsherpa-onnx-c-api.dylib` declares 11.0, not 10.15. No arm64 Mac older 
 macOS 26 was available, so the macOS 15 floor for Apple Silicon is still what the
 libraries declare, not something measured.
 
-**The code has not caught up with this.** `SpeechEngineDefaults.IsParakeetAvailable` still
-says Parakeet needs macOS 14.4, and `LegacyOnnxRuntime` still loads Microsoft's 1.18.1 for
-the VAD below it. Both were right for 1.13.3 and are now more cautious than they need to
-be; nothing is broken by them. Whether to lift them is an open decision, because it also
-bears on which Macs are supported.
+**Intel Macs are no longer supported**
+([ADR-081](../decisions/081-macos-apple-silicon-only.md)). The fallback ONNX Runtime and
+the Whisper-by-default rule that the 1.13.3 measurements below led to are gone from the
+code. The Intel rows stay as a dated record of what those libraries need.
 
 ## As measured for sherpa-onnx 1.13.3 (2026-11-14)
 
-What the rest of this note, ADR-079 and the workarounds in the code were written against.
+What ADR-079 and its Intel workarounds, since removed, were written against.
 
 ## What each library needs
 
@@ -63,7 +62,7 @@ What the rest of this note, ADR-079 and the workarounds in the code were written
 older system, it fails only when a symbol is missing. That is why Whisper works on 13 and
 ONNX Runtime does not.
 
-Two consequences Parlotype is built around:
+Two consequences:
 
 - SileroVad depends on `Microsoft.ML.OnnxRuntime.Gpu`, which has **no macOS natives at
   all**. On a Mac the managed ONNX Runtime finds the copy sherpa-onnx ships, as on
@@ -71,7 +70,7 @@ Two consequences Parlotype is built around:
   dictation with any engine, Whisper and the cloud ones included.
 - An older ONNX Runtime cannot stand in for sherpa-onnx's own: the C API library asks for
   1.24.4 by file name and by API version. It can stand in for the VAD, which is what
-  `LegacyOnnxRuntime` does on Intel Macs below 14.4.
+  Parlotype did on Intel Macs below 14.4 until ADR-081.
 
 ## How to check a new version
 

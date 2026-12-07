@@ -29,8 +29,8 @@ public static class LlamaServerVariantPicker
     /// On Apple Silicon upstream publishes no build it calls CPU: the ordinary
     /// macOS arm64 build is the Metal one, and Metal is part of every such Mac,
     /// so there is nothing to guess there either (ADR-080). It is taken only
-    /// when a release has no CPU build, which is never the case on Windows,
-    /// Linux or an Intel Mac. The catalog is already filtered to this OS and
+    /// when a release has no CPU build, which is never the case on Windows
+    /// or Linux. The catalog is already filtered to this OS and
     /// architecture.
     /// </para>
     /// </remarks>

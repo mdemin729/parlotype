@@ -125,29 +125,6 @@
   </Target>
 
   <!--
-    Drop the macOS 13 ONNX Runtime fallback from every publish that is not for Intel Macs.
-
-    Parlotype.Platform copies Microsoft's ONNX Runtime 1.18.1 for osx-x64 into
-    onnxruntime-legacy/ so voice activity detection works on Intel Macs whose macOS is
-    older than 14.4 (ADR-079). The item is declared in a class library, which is built
-    without a RuntimeIdentifier even when the app is published for one, so it cannot be
-    conditioned on the target there: on a Mac build machine it reaches every publish.
-    Nothing but an osx-x64 process can load it, so it goes from all the others (28 MB).
-
-    Publish only: `bin/` output is left as it was, where the file is what lets an Intel
-    Mac on an old macOS run the tests. See ADR-079.
-  -->
-  <Target Name="RemoveLegacyOnnxRuntimeFromPublish"
-          AfterTargets="ComputeResolvedFilesToPublishList"
-          Condition="'$(RuntimeIdentifier)' != '' and '$(RuntimeIdentifier)' != 'osx-x64'">
-    <ItemGroup>
-      <_LegacyOnnxRuntimeToPublish Include="@(ResolvedFileToPublish)"
-          Condition="$([System.String]::Copy('%(RelativePath)').Replace('\', '/').Contains('onnxruntime-legacy/'))" />
-      <ResolvedFileToPublish Remove="@(_LegacyOnnxRuntimeToPublish)" />
-    </ItemGroup>
-  </Target>
-
-  <!--
     Drop native .pdb symbol files from Release publish output.
 
     Avalonia's Skia rendering backend pulls in SkiaSharp.NativeAssets.Win32 and

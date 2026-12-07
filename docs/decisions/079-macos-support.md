@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-11-14
 amends: [042, 043, 047, 051, 057, 059, 064]
+amended-by: [081]
 ---
 
 # 079. macOS support

@@ -487,7 +487,7 @@ flowchart TD
 ```
 
 On macOS the root is `~/Library/Application Support/Parlotype/llama-servers/`, an install is
-named like `b12383-macos-cpu-x64`, and it holds `llama-server` with its `.dylib` files and
+named like `b12774-macos-arm64`, and it holds `llama-server` with its `.dylib` files and
 the links between them.
 
 ### Manifest schema (`manifest.json`)

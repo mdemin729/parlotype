@@ -15,7 +15,7 @@ and Parlotype follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Added
 
 - **Parlotype for Mac (early, build it yourself).** Parlotype now runs on macOS,
-  on Intel and Apple Silicon Macs. It lives in the menu bar, and by default you
+  on Apple Silicon Macs. It lives in the menu bar, and by default you
   hold **Right Command** to talk or double-tap **Ctrl** for hands-free. macOS
   asks for two permissions, Microphone and Accessibility; the second is what
   lets an app notice a hotkey and paste into another app, and the hotkey starts
